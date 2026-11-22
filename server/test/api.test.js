@@ -9,7 +9,7 @@ await installFakeCalendar();
 
 const MARINE = 'marine@example.com';
 const CONSULT = 'consultation-de-naturopathie';
-const FORMULE = 'Consultation unique (80 €)';
+const FORMULE = 'Consultation unique (79,99 €)';
 let srv;
 let api;
 
@@ -103,7 +103,7 @@ test('réservation : rdv créé, mails cliente + Marine, notif, agenda, créneau
   assert.ok(toMarine.html.includes('06&nbsp;12&nbsp;34&nbsp;56&nbsp;78'), 'téléphone jamais coupé');
   assert.ok(toMarine.html.includes('https://wa.me/33612345678'));
   assert.match(toMarine.html, /Fatigue et sommeil/);
-  assert.match(toMarine.html, /Consultation unique \(80 €\)/);
+  assert.match(toMarine.html, /Consultation unique \(79,99 €\)/);
   assert.equal(toMarine.attachments.length, 0, "l'agenda est à jour, pas de .ics en double");
 
   // Notif sur le téléphone de Marine

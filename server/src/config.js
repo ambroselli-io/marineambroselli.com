@@ -72,10 +72,10 @@ export const config = {
       // Phrase courte sur la page de choix du rdv
       summary: "Un bilan complet de votre vitalité et un programme d'hygiène vitale fait pour vous : alimentation, stress, mouvement et sommeil.",
       duration: 90,
-      price: '80 €', // affiché sur la page de choix
+      price: '79,99 €', // affiché sur la page de choix
       description: [
         "Ensemble, nous construisons un programme d'hygiène vitale autour de quatre piliers : l'alimentation, la gestion du stress, le mouvement et le sommeil.",
-        'Consultation unique : 80 €',
+        'Consultation unique : 79,99 €',
         'Accompagnement sur 3 mois : 3 consultations + suivi WhatsApp, à 65 € la consultation (195 € au total).',
         'Si vous le souhaitez, vous pouvez m\'indiquer en amont le ou les motifs de votre réservation.' +
           (hostPhone ? ` Pour toute question, je suis joignable au ${hostPhone} (appel ou WhatsApp).` : ''),
@@ -84,7 +84,7 @@ export const config = {
         name: 'formule',
         label: 'Formule',
         choices: [
-          'Consultation unique (80 €)',
+          'Consultation unique (79,99 €)',
           'Accompagnement sur 3 mois (3 consultations + suivi WhatsApp, 195 €)',
         ],
       },
@@ -93,15 +93,15 @@ export const config = {
       // Le slug reste « 30min » pour ne pas casser les liens et les rdv déjà pris.
       slug: '30min',
       title: 'Séance de coaching',
-      subtitle: "Plan d'action + soutien WhatsApp (30 min, 39 €)",
+      subtitle: "Plan d'action + soutien WhatsApp (30 min, 20,99 €)",
       summary: 'Pour ancrer un changement dans la durée : on fixe vos prochaines étapes, et je vous soutiens entre les séances.',
       duration: 30,
-      price: '39 €',
+      price: '20,99 €',
       description: [
         'Changer ses habitudes, c\'est facile pendant quelques jours, plus difficile sur la durée. Cette séance est là pour vous aider à tenir le cap.',
         "En 30 minutes, nous faisons le point sur où vous en êtes, ce qui marche et ce qui coince, puis nous construisons ensemble un plan d'action concret pour les semaines à venir.",
         "Entre les séances, je reste disponible sur WhatsApp pour vous encourager, répondre à vos questions et ajuster le plan si besoin.",
-        'Tarif : 39 € la séance.',
+        'Tarif : 20,99 € la séance.',
       ],
     },
     {
