@@ -59,7 +59,7 @@ Rien ne part sur le réseau : Tipimail, Expo et l'agenda sont simulés (`server/
 
 ## À compléter
 
-Chercher les `[...]` dans `site/index.html` : LinkedIn, et deux phrases dans « À propos ».
+Chercher les `[...]` dans `site/index.html` : deux phrases dans « À propos ».
 
 ## Avant de pousser : pas de secret ni de donnée perso
 
