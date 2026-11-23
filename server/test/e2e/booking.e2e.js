@@ -73,7 +73,7 @@ test('une cliente réserve, déplace puis annule son rdv depuis le site', async 
   const id = new URL(await page.getByRole('link', { name: 'Modifier ou annuler' }).getAttribute('href'), srv.base).searchParams.get('id');
   const b = getBooking(id);
   assert.equal(b.name, 'Camille E2E');
-  assert.equal(b.option, 'Accompagnement sur 3 mois (3 consultations + suivi WhatsApp, 195 €)');
+  assert.equal(b.option, 'Accompagnement sur 3 mois (3 consultations + suivi WhatsApp, 194,97 €)');
   assert.equal(b.notes, 'Digestion');
   assert.equal(b.time_zone, 'Europe/Paris');
   assert.ok(fakeCal.events.has(b.calendar_ref), "ajouté à l'agenda de Marine");

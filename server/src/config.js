@@ -76,7 +76,7 @@ export const config = {
       description: [
         "Ensemble, nous construisons un programme d'hygiène vitale autour de quatre piliers : l'alimentation, la gestion du stress, le mouvement et le sommeil.",
         'Consultation unique : 79,99 €',
-        'Accompagnement sur 3 mois : 3 consultations + suivi WhatsApp, à 65 € la consultation (195 € au total).',
+        'Accompagnement sur 3 mois : 3 consultations + suivi WhatsApp, à 64,99 € la consultation (194,97 € au total).',
         'Si vous le souhaitez, vous pouvez m\'indiquer en amont le ou les motifs de votre réservation.' +
           (hostPhone ? ` Pour toute question, je suis joignable au ${hostPhone} (appel ou WhatsApp).` : ''),
       ],
@@ -85,7 +85,7 @@ export const config = {
         label: 'Formule',
         choices: [
           'Consultation unique (79,99 €)',
-          'Accompagnement sur 3 mois (3 consultations + suivi WhatsApp, 195 €)',
+          'Accompagnement sur 3 mois (3 consultations + suivi WhatsApp, 194,97 €)',
         ],
       },
     },
