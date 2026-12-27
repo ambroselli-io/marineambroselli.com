@@ -136,3 +136,18 @@ test('Marine ouvre son lien : elle voit le téléphone et l’heure de Grèce, e
   await page.getByText('Rendez-vous introuvable').waitFor();
   assert.deepEqual(pageErrors, []);
 });
+
+test('page /niki/ : inscription refusée si trop rapide (robot), acceptée ensuite', async () => {
+  resetSent();
+  await page.goto(`${srv.base}/niki/`);
+  await page.getByLabel('Votre adresse email').fill('niki-e2e@example.com');
+  await page.locator('#niki-form button').click();
+  await page.getByText('Merci de réessayer dans quelques secondes.').waitFor();
+  assert.equal(sent.mails.length, 0);
+
+  await page.waitForTimeout(3100); // jeton anti-robots : au moins 3 s après le chargement
+  await page.locator('#niki-form button').click();
+  await page.getByText('Un petit mail de confirmation arrive.', { exact: false }).waitFor();
+  assert.equal(mailTo('niki-e2e@example.com').length, 1);
+  assert.deepEqual(pageErrors, []);
+});

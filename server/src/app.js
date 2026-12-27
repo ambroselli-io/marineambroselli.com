@@ -4,7 +4,7 @@ import { getSlots } from './slots.js';
 import { createBooking, authorize, publicView, cancelBooking, rescheduleBooking } from './bookings.js';
 import { buildIcs } from './ics.js';
 import { manageUrl } from './emails.js';
-import { joinWaitlist } from './niki.js';
+import { joinWaitlist, issueToken } from './niki.js';
 import { version } from './version.js';
 
 export const app = express();
@@ -64,12 +64,14 @@ app.post(
 );
 
 // Liste d'attente Niki Coach (page /niki/)
+app.get('/api/niki/jeton', (req, res) => res.json({ token: issueToken() }));
+
 app.post(
   '/api/niki/inscription',
   rateLimit(10),
   wrap(async (req, res) => {
     if (req.body.website) return res.status(400).json({ error: 'Requête invalide' }); // pot de miel anti-robots
-    const r = await joinWaitlist(req.body.email);
+    const r = await joinWaitlist(req.body.email, req.body.token);
     res.status(r.already ? 200 : 201).json(r);
   })
 );

@@ -88,6 +88,16 @@
   var input = document.getElementById('niki-email');
   var msg = document.getElementById('niki-msg');
   var btn = form.querySelector('button');
+  // Jeton anti-robots demandé au chargement : l'inscription le renvoie (voir server/src/niki.js).
+  var token = null;
+  function getToken() {
+    token = fetch('/api/niki/jeton')
+      .then(function (res) { return res.json(); })
+      .then(function (data) { return data.token; })
+      .catch(function () { token = null; return ''; });
+    return token;
+  }
+  getToken();
 
   function show(text, ok) {
     msg.textContent = text;
@@ -104,11 +114,14 @@
     }
     btn.disabled = true;
     show('Un instant…', true);
-    fetch('/api/niki/inscription', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, website: form.website.value })
-    })
+    (token || getToken())
+      .then(function (t) {
+        return fetch('/api/niki/inscription', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, website: form.website.value, token: t })
+        });
+      })
       .then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (data) {
           if (!res.ok) throw new Error(data.error || 'Erreur');

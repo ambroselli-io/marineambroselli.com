@@ -1,4 +1,5 @@
 // Liste d'attente de l'appli Niki Coach (page /niki/ du site).
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { db } from './db.js';
 import { config } from './config.js';
 import { sendMail } from './mail.js';
@@ -20,13 +21,47 @@ function badRequest(message) {
   return e;
 }
 
+// Anti-robots : la page demande un jeton en JS au chargement (GET /api/niki/jeton) et le renvoie avec
+// l'inscription. Les robots vus en décembre 2026 (subscription bombing : adresses d'inconnus inscrites
+// pour noyer leur boîte) chargent seulement le HTML, sans exécuter le JS, et postent 4 s plus tard.
+// Le jeton est signé avec une clé tirée au démarrage (un redémarrage invalide les jetons en cours),
+// à usage unique, et refusé s'il a moins de MIN_AGE (personne ne tape son email aussi vite).
+const TOKEN_KEY = randomBytes(32);
+const TOKEN_MIN_AGE = 3000;
+const TOKEN_MAX_AGE = 24 * 3600000;
+const usedTokens = new Map(); // jeton -> date d'émission
+setInterval(() => {
+  const now = Date.now();
+  for (const [t, at] of usedTokens) if (now - at > TOKEN_MAX_AGE) usedTokens.delete(t);
+}, 3600000).unref();
+
+const sign = (issuedAt) => createHmac('sha256', TOKEN_KEY).update(String(issuedAt)).digest('base64url');
+
+export function issueToken(issuedAt = Date.now()) {
+  return `${issuedAt}.${sign(issuedAt)}`;
+}
+
+function checkToken(token, now = Date.now()) {
+  const [at, sig] = String(token || '').split('.');
+  const issuedAt = Number(at);
+  const expected = Buffer.from(sign(issuedAt));
+  const given = Buffer.from(String(sig || ''));
+  const valid = Number.isSafeInteger(issuedAt) && given.length === expected.length && timingSafeEqual(given, expected);
+  if (!valid || now - issuedAt > TOKEN_MAX_AGE || usedTokens.has(token)) {
+    throw badRequest('La page a expiré. Merci de la recharger puis de réessayer.');
+  }
+  if (now - issuedAt < TOKEN_MIN_AGE) throw badRequest('Merci de réessayer dans quelques secondes.');
+  usedTokens.set(token, issuedAt);
+}
+
 export function waitlistCount() {
   return db.prepare('SELECT COUNT(*) AS n FROM niki_waitlist').get().n;
 }
 
-export async function joinWaitlist(rawEmail) {
+export async function joinWaitlist(rawEmail, token) {
   const email = String(rawEmail || '').trim().toLowerCase();
   if (email.length > 254 || !EMAIL_RE.test(email)) throw badRequest('Cette adresse email ne semble pas valide. Pouvez-vous vérifier ?');
+  checkToken(token);
 
   const { changes } = db.prepare('INSERT OR IGNORE INTO niki_waitlist (email) VALUES (?)').run(email);
   if (!changes) return { ok: true, already: true };

@@ -60,7 +60,9 @@ test("agenda de Marine : rdv supprimé → annulé, rdv déplacé → déplacé 
     event_type: '30min', name: 'B', email: 'b@b.c', phone: null, notes: null, option: null,
     time_zone: 'Europe/Paris', attendee_token: 'a2', host_token: 'h2', video_url: 'v',
   };
-  const D = '2026-12-02'; // mercredi, dans le futur
+  // Un mercredi dans le futur (une date fixe finit par passer et casser le test).
+  const D = DateTime.utc().plus({ weeks: 1 }).set({ weekday: 3 }).toISODate();
+  const FAR = DateTime.fromISO(D, { zone: 'utc' }).plus({ weeks: 5 }).toISODate(); // mois suivant
   insertBookingIfFree({ ...base, id: 'del', start_utc: `${D}T07:00:00.000Z`, end_utc: `${D}T07:30:00.000Z` }, 0);
   insertBookingIfFree({ ...base, id: 'mov', start_utc: `${D}T08:00:00.000Z`, end_utc: `${D}T08:30:00.000Z` }, 0);
   insertBookingIfFree({ ...base, id: 'far', start_utc: `${D}T09:00:00.000Z`, end_utc: `${D}T09:30:00.000Z` }, 0);
@@ -70,7 +72,7 @@ test("agenda de Marine : rdv supprimé → annulé, rdv déplacé → déplacé 
     name: 'fake',
     busy: async () => [{ start: Date.parse(`${D}T10:00:00Z`), end: Date.parse(`${D}T10:30:00Z`), ref: 'mov@ref' }],
     get: async (b) =>
-      b.id === 'far' ? { start: Date.parse('2027-01-06T09:00:00Z'), end: Date.parse('2027-01-06T09:30:00Z') } : null,
+      b.id === 'far' ? { start: Date.parse(`${FAR}T09:00:00Z`), end: Date.parse(`${FAR}T09:30:00Z`) } : null,
   });
   const now = DateTime.fromISO(`${D}T04:00:00Z`);
   const slots = await getSlots(getEventType('30min'), D, D, { now });
@@ -78,7 +80,7 @@ test("agenda de Marine : rdv supprimé → annulé, rdv déplacé → déplacé 
   assert.equal(getBooking('mov').start_utc, `${D}T10:00:00.000Z`);
   assert.equal(getBooking('mov').sequence, 1);
   assert.equal(getBooking('far').status, 'confirmed');
-  assert.equal(getBooking('far').start_utc, '2027-01-06T09:00:00.000Z');
+  assert.equal(getBooking('far').start_utc, `${FAR}T09:00:00.000Z`);
   for (const t of ['07:00', '08:00', '09:00']) assert.ok(slots.includes(`${D}T${t}:00Z`), `${t} libéré`);
   assert.ok(!slots.includes(`${D}T10:00:00Z`), 'nouvelle heure bloquée');
 });

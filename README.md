@@ -55,7 +55,7 @@ Rien ne part sur le réseau : Tipimail, Expo et l'agenda sont simulés (`server/
 
 ## Niki Coach (page de teasing)
 
-`site/niki/` : page de présentation de l'appli (bouton « Télécharger l'appli » de l'accueil), en attendant sa sortie. Le formulaire « Je veux être notifié(e) du lancement » appelle `POST /api/niki/inscription` : l'email est enregistré dans la table `niki_waitlist` (même base SQLite), la personne reçoit un mail de confirmation (Tipimail), et Marine reçoit un mail (« Répondre » écrit à la personne) et une notification push. Pour récupérer la liste : `cd server && npm run niki-export > inscrites.csv`.
+`site/niki/` : page de présentation de l'appli (bouton « Télécharger l'appli » de l'accueil), en attendant sa sortie. Le formulaire « Je veux être notifié(e) du lancement » appelle `POST /api/niki/inscription` avec un jeton anti-robots que la page demande en JS au chargement (`GET /api/niki/jeton`, signé, à usage unique, refusé s'il a moins de 3 s ou plus de 24 h) : l'email est enregistré dans la table `niki_waitlist` (même base SQLite), la personne reçoit un mail de confirmation (Tipimail), et Marine reçoit un mail (« Répondre » écrit à la personne) et une notification push. Pour récupérer la liste : `cd server && npm run niki-export > inscrites.csv`.
 
 ## À compléter
 
